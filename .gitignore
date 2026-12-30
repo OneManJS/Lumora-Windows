@@ -54,5 +54,6 @@ viewer.filemarks
 *.exe
 *.dll
 *.zip
+!/tools/nsis-3.13.zip
 *.zip.sha256
 *.exe.sha256

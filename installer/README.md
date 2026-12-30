@@ -28,9 +28,12 @@ $playbackLog = Join-Path $unpacked '实播记录'
 
 ## 本地预览构建与回归
 
-构建使用 [NSIS 3.13](https://sourceforge.net/projects/nsis/files/NSIS%203/3.13/nsis-3.13.zip/download)，工具归档 SHA-256 为 `ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8`。在仓库根目录运行。将 `$compiler` 指向解压目录中的 `Bin\makensis.exe`，`$thumbprint` 指向当前用户个人存储区中可用于代码签名的自签名预览证书。构建脚本仅使用指定证书，不生成或导出私钥。
+`tools/nsis-3.13.zip` 是未经修改的 [NSIS 3.13 官方归档](https://sourceforge.net/projects/nsis/files/NSIS%203/3.13/nsis-3.13.zip/download)，SHA-256 为 `ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8`。许可全文见归档内的 `nsis-3.13/COPYING`，对应源码可从 [NSIS 3.13 发布目录](https://sourceforge.net/projects/nsis/files/NSIS%203/3.13/) 获取。
+
+在仓库根目录使用 PowerShell 7.4 或更高版本运行。与 Actions 共用的脚本会先校验归档，再解压到独立的 `.temp` 子目录并验证编译器版本。将 `$thumbprint` 设为当前用户个人存储区内自签名预览代码签名证书的指纹。构建脚本仅使用指定证书，不生成或导出私钥。
 
 ```powershell
+$compiler = & ./tools/Expand-NSIS.ps1
 $archiveHash = (Read-Host '输入已验收的未签名 ZIP 的 SHA-256').Trim()
 & ./installer/Build.ps1 -MakeNSIS $compiler -Thumbprint $thumbprint -ArchiveSha256 $archiveHash
 ```

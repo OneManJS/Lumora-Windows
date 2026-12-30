@@ -73,9 +73,10 @@ dotnet run --project Lumora.Windows
 pwsh -File build.ps1
 ```
 
-如需本地复现 Actions 的安装包，先准备 NSIS 3.13 和已安装的本机预览签名证书。命令中的 `$compiler` 是 `Bin/makensis.exe` 完整路径，`$thumbprint` 为证书指纹。输出目录必须是新的目录。
+如需本地复现 Actions 的安装包，使用 PowerShell 7.4 或更高版本并准备本机预览签名证书。将 `$thumbprint` 设为证书指纹。Actions 和本地构建使用[仓库随附的 NSIS 3.13](installer/README.md#本地预览构建与回归)，无需在线下载该工具。输出目录必须是新的目录。
 
 ```powershell
+$compiler = & ./tools/Expand-NSIS.ps1
 ./package.ps1 -MakeNSIS $compiler -Thumbprint $thumbprint -Server 'https://media.example.org' -AppName '星河影院' -Icon 'Lumora.Windows/Icon.png' -Destination ./output/preview
 dotnet run --project Lumora.Tests -c Release -- --release-check unused output/check
 ```

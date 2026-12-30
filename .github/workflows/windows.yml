@@ -47,18 +47,7 @@ jobs:
           BRAND_NAME: ${{ inputs.name }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $zip = Join-Path $env:RUNNER_TEMP 'nsis.zip'
-          $hash = 'ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8'
-          $verified = $false
-          foreach ($mirror in 'downloads','netix.dl','pilotfiber.dl') {
-            try {
-              Invoke-WebRequest "https://$mirror.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13.zip" -OutFile $zip -TimeoutSec 60
-              if ((Get-FileHash $zip).Hash -eq $hash) { $verified = $true; break }
-            } catch { Write-Warning '镜像不可用，继续尝试。' }
-          }
-          if (!$verified) { throw '未取得校验通过的 NSIS 3.13。' }
-          Expand-Archive $zip -DestinationPath $env:RUNNER_TEMP
-          $nsis = Join-Path $env:RUNNER_TEMP 'nsis-3.13/Bin/makensis.exe'
+          $nsis = & ./tools/Expand-NSIS.ps1
           $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Lumora Actions Preview' -CertStoreLocation Cert:\CurrentUser\My -KeyLength 3072 -HashAlgorithm SHA256
           ./package.ps1 -MakeNSIS $nsis -Thumbprint $cert.Thumbprint -Server $env:PRESET_SERVER -AppName $env:BRAND_NAME -Icon $env:BRAND_ICON -Version $env:RELEASE_VERSION
       - uses: actions/upload-artifact@v4
