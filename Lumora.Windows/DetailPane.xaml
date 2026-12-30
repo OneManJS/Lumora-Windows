@@ -1,0 +1,210 @@
+<UserControl x:Class="Lumora.Windows.DetailPane" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Lumora.Windows"
+             Foreground="#F5F5FA" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14">
+  <UserControl.Resources>
+    <Style x:Key="DetailAction" TargetType="Button" BasedOn="{StaticResource FeatureAction}">
+      <Setter Property="Height" Value="46"/>
+      <Setter Property="Padding" Value="18,0"/>
+      <Setter Property="Margin" Value="0,0,10,6"/>
+      <Setter Property="Background" Value="#8D343341"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="BorderBrush" Value="#32FFFFFF"/>
+    </Style>
+    <Style x:Key="TrackButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="#11FFFFFF"/>
+      <Setter Property="BorderBrush" Value="#17FFFFFF"/>
+      <Setter Property="Height" Value="38"/>
+      <Setter Property="Margin" Value="8,0,0,0"/>
+      <Setter Property="Padding" Value="11,0"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style x:Key="TrackArrow" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+      <Setter Property="Text" Value="&#xE70D;"/>
+      <Setter Property="Foreground" Value="{StaticResource Quiet}"/>
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="Margin" Value="9,1,0,0"/>
+    </Style>
+  </UserControl.Resources>
+  <ScrollViewer x:Name="Scroll" Style="{StaticResource FilmScroll}">
+    <StackPanel Margin="0,0,0,24">
+      <Grid x:Name="Hero" MinHeight="452">
+        <Grid x:Name="Art" Height="486" VerticalAlignment="Top" IsHitTestVisible="False">
+          <Border x:Name="DetailTint"/>
+          <Border RenderOptions.BitmapScalingMode="HighQuality">
+            <Border.Background><ImageBrush x:Name="Backdrop" Stretch="UniformToFill" AlignmentX="Right"/></Border.Background>
+          </Border>
+          <Border>
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#FF0D0F16" Offset="0"/>
+                <GradientStop Color="#F00D0F16" Offset=".17"/>
+                <GradientStop Color="#C90D0F16" Offset=".41"/>
+                <GradientStop Color="#9C0D0F16" Offset=".52"/>
+                <GradientStop Color="#120D0F16" Offset=".74"/>
+                <GradientStop Color="#0A0D0F16" Offset="1"/>
+              </LinearGradientBrush>
+            </Border.Background>
+          </Border>
+          <Border>
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#D60D0F16" Offset="0"/>
+                <GradientStop Color="#010D0F16" Offset=".31"/>
+                <GradientStop Color="#010D0F16" Offset=".54"/>
+                <GradientStop Color="#8C0D0F16" Offset=".81"/>
+                <GradientStop Color="#FF0D0F16" Offset="1"/>
+              </LinearGradientBrush>
+            </Border.Background>
+          </Border>
+        </Grid>
+        <Border x:Name="Cover" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed"
+                BorderThickness="1" BorderBrush="#38FFFFFF" CornerRadius="13" RenderOptions.BitmapScalingMode="HighQuality">
+          <Border.Background><ImageBrush x:Name="Poster" Stretch="UniformToFill"/></Border.Background>
+          <Border x:Name="MissingPoster" Background="{StaticResource Panel}" CornerRadius="12" Visibility="Collapsed">
+            <TextBlock x:Name="MissingName" Margin="12" VerticalAlignment="Center" TextAlignment="Center"
+                       TextWrapping="Wrap" MaxHeight="96" TextTrimming="CharacterEllipsis" FontSize="19" FontWeight="SemiBold"/>
+          </Border>
+        </Border>
+        <StackPanel x:Name="Copy" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="42,90,24,18" MaxWidth="560">
+          <TextBlock x:Name="NameLabel" FontSize="50" FontWeight="Bold" TextWrapping="Wrap"
+                     MaxHeight="138" TextTrimming="CharacterEllipsis" Foreground="White"/>
+          <TextBlock x:Name="Original" Foreground="#CBCEDC" FontSize="17" Margin="1,2,0,0" TextTrimming="CharacterEllipsis"/>
+          <DockPanel Margin="1,15,0,0">
+            <Border Background="#20FFBE6B" CornerRadius="6" Margin="0,0,13,0" Padding="8,2"
+                    Visibility="{Binding Visibility, ElementName=Score}">
+              <TextBlock x:Name="Score" FontWeight="SemiBold" FontSize="15" Foreground="{StaticResource Gold}"/>
+            </Border>
+            <TextBlock x:Name="Meta" Foreground="#EAEBF2" VerticalAlignment="Center" TextWrapping="Wrap" LineHeight="23"/>
+          </DockPanel>
+          <WrapPanel x:Name="QualityBar" Visibility="Collapsed" Margin="1,12,0,0"/>
+          <TextBlock x:Name="Description" TextWrapping="Wrap" LineHeight="25" MaxHeight="75" TextTrimming="CharacterEllipsis"
+                     Foreground="#D4D5E0" Margin="1,16,0,0" FontSize="15"/>
+          <Button x:Name="FullStory" Content="展开简介  ﹀" Padding="0,3" HorizontalAlignment="Left" Click="ReadStory"
+                  Margin="0,4,0,0" Foreground="{StaticResource Accent}" Background="Transparent" FontSize="13" Visibility="Collapsed"/>
+          <local:WatchMeter x:Name="WatchedProgress" Margin="1,15,0,0"/>
+          <WrapPanel x:Name="Actions" Margin="0,22,0,0">
+            <Button x:Name="Play" Style="{StaticResource FeatureAction}" Background="{StaticResource ActionFill}"
+                    Foreground="{StaticResource OnAccent}" FontWeight="SemiBold" FontSize="16" BorderBrush="Transparent"
+                    Click="Start" Height="46" Padding="26,0" Margin="0,0,10,6">
+              <StackPanel Orientation="Horizontal">
+                <Path Fill="{StaticResource OnAccent}" Data="M0,2 Q0,-.9 2.8,.6 L13,6.3 Q15.5,7.8 13,9.3 L2.8,15 Q0,16.5 0,13.5 Z"
+                      VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock x:Name="PlayText"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="Restart" Style="{StaticResource DetailAction}" Click="Start" ToolTip="从头播放" AutomationProperties.Name="从头播放">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE72C;" Style="{StaticResource Glyph}" Margin="0"/>
+                <TextBlock x:Name="RestartText" Text="从头播放" Margin="8,0,0,0"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="TogetherButton" Style="{StaticResource DetailAction}" ToolTip="创建房间并邀请朋友">
+              <StackPanel Orientation="Horizontal">
+                <Path Data="{StaticResource WatchIcon}" Stroke="#F5F6FA" StrokeThickness="1.6" StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="19" Height="19"/>
+                <TextBlock x:Name="TogetherText" Text="一起看" Margin="9,0,0,0"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="Favorite" Style="{StaticResource DetailAction}" Click="ToggleFavorite" Margin="0,0,0,6"
+                    AutomationProperties.Name="{Binding Text, ElementName=SaveText}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="Heart" Style="{StaticResource Glyph}" Margin="0"/>
+                <TextBlock x:Name="SaveText" Margin="8,0,0,0"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="Watched" Style="{StaticResource DetailAction}" Margin="10,0,0,6"
+                    IsEnabled="{Binding IsEnabled, ElementName=Favorite}" AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="WatchIcon" Style="{StaticResource Glyph}" Margin="0"/>
+                <TextBlock x:Name="WatchText" Margin="8,0,0,0"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="SaveLater" Style="{StaticResource DetailAction}" Margin="10,0,0,6" Padding="14,0"
+                    AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="LaterIcon" Text="&#xE823;" Style="{StaticResource Glyph}" Margin="0"/>
+                <TextBlock x:Name="LaterCaption" Margin="8,0,0,0" Text="稍后看"/>
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+          <WrapPanel x:Name="Credits" Margin="1,14,0,0">
+            <TextBlock x:Name="Directors" TextWrapping="Wrap" Foreground="{StaticResource Quiet}" Margin="0,0,24,0" LineHeight="24"/>
+            <TextBlock x:Name="Cast" TextWrapping="Wrap" Foreground="{StaticResource Quiet}" LineHeight="24"/>
+          </WrapPanel>
+        </StackPanel>
+      </Grid>
+      <Border x:Name="StreamBar" CornerRadius="15" BorderThickness="1"
+              BorderBrush="#21FFFFFF" Margin="40,0,40,0" Padding="10,10,14,10">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0,0" EndPoint=".76,1">
+            <GradientStop Color="#252329" Offset="0"/>
+            <GradientStop Color="#1D202D" Offset=".48"/>
+            <GradientStop Color="#181C27" Offset="1"/>
+          </LinearGradientBrush>
+        </Border.Background>
+        <DockPanel>
+          <Border x:Name="ExpandedInfo" Visibility="Collapsed" BorderThickness="0,1,0,0" BorderBrush="#18FFFFFF"
+                  DockPanel.Dock="Bottom" Margin="10,10,5,0" Padding="0,10,0,2">
+            <StackPanel>
+              <TextBlock x:Name="Technical" TextWrapping="Wrap" Foreground="#D1D4DE" LineHeight="23" FontSize="13"/>
+              <StackPanel x:Name="SourceChoices"/>
+            </StackPanel>
+          </Border>
+          <Button DockPanel.Dock="Right" x:Name="RetrySource" Visibility="Collapsed" Content="重新加载" Click="Retry"/>
+          <StackPanel DockPanel.Dock="Right" x:Name="SourceOptions" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="Versions" Click="ChooseVersion" Style="{StaticResource TrackButton}" AutomationProperties.Name="选择版本">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="VersionName" MaxWidth="172" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Style="{StaticResource TrackArrow}"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="Audio" Click="ChooseTrack" Style="{StaticResource TrackButton}" AutomationProperties.Name="选择音轨">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="AudioName" MaxWidth="172" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Style="{StaticResource TrackArrow}"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="Subtitles" Click="ChooseTrack" Style="{StaticResource TrackButton}" AutomationProperties.Name="选择字幕">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="SubtitleName" MaxWidth="172" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Style="{StaticResource TrackArrow}"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+          <Button x:Name="SourceInfo" HorizontalContentAlignment="Stretch" Padding="7,6" MinHeight="36"
+                  Click="ToggleSourceInfo" ToolTip="展看片源参数" Background="Transparent">
+            <DockPanel>
+              <Border x:Name="DefinitionChip" VerticalAlignment="Center" CornerRadius="8" Background="#1FFFB568"
+                      Padding="11,6" Margin="0,0,12,0">
+                <TextBlock x:Name="Definition" FontWeight="SemiBold" Foreground="#FFD099" FontSize="15"/>
+              </Border>
+              <TextBlock DockPanel.Dock="Right" x:Name="SourceArrow" Style="{StaticResource TrackArrow}"/>
+              <TextBlock Text="片源与轨道" FontSize="15" FontWeight="SemiBold" Margin="0,0,5,0" VerticalAlignment="Center"
+                         Visibility="{Binding Visibility, ElementName=ExpandedInfo}"/>
+              <StackPanel x:Name="SourceLabels" VerticalAlignment="Center">
+                <TextBlock x:Name="SourceSummary" Foreground="#FAF8FC" FontWeight="SemiBold" FontSize="15"
+                           TextTrimming="CharacterEllipsis" LineHeight="22"/>
+                <TextBlock x:Name="SourceDetail" Foreground="#BDC1D0" FontSize="12" Margin="0,3,0,0"
+                           TextTrimming="CharacterEllipsis" LineHeight="18"/>
+              </StackPanel>
+            </DockPanel>
+          </Button>
+        </DockPanel>
+      </Border>
+      <StackPanel x:Name="More" Visibility="Collapsed" Margin="30,13,30,0">
+        <DockPanel Margin="6,0,5,9">
+          <StackPanel x:Name="CreditsTools" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
+            <Button x:Name="WorkPrevious" Content="&#xE76B;" FontFamily="Segoe MDL2 Assets" Padding="9" Click="TurnWorks" ToolTip="上一页"/>
+            <Button x:Name="WorkNext" Content="&#xE76C;" FontFamily="Segoe MDL2 Assets" Padding="9" Margin="6,0,0,0" Click="TurnWorks" ToolTip="下一页"/>
+            <Button x:Name="RestoreRelated" Content="返回推荐" Padding="11,5" Margin="10,0,0,0" Click="RestoreSuggestions"/>
+          </StackPanel>
+          <TextBlock x:Name="RelatedTitle" Text="更多相似影片" Style="{StaticResource SectionTitle}" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+        <TextBlock x:Name="RelatedState" TextWrapping="Wrap" Margin="6,0,0,12" Foreground="{StaticResource Quiet}" Visibility="Collapsed"/>
+        <WrapPanel x:Name="Related"/>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,340 @@
+<UserControl x:Class="Lumora.Windows.Playback.PlayerView" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:play="clr-namespace:Lumora.Windows.Playback"
+        xmlns:rooms="clr-namespace:Lumora.Windows.Together"
+        Focusable="True" Background="{StaticResource Canvas}" PreviewKeyDown="PlayerKey" KeyboardNavigation.TabNavigation="Cycle">
+  <DockPanel x:Name="Stage" Background="{StaticResource Canvas}">
+    <DockPanel x:Name="PlayerBar" DockPanel.Dock="Top" Height="56" Background="{StaticResource Canvas}">
+      <Button x:Name="ReturnButton" Style="{StaticResource PlayerDisc}" Content="&#xE72B;" Click="ReturnToBrowser"
+              Background="#16FFFFFF" Foreground="White" Width="34" Height="34" FontSize="15"
+              WindowChrome.IsHitTestVisibleInChrome="True" Margin="18,0,13,0" ToolTip="返回选片（Esc）"/>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0"
+                  WindowChrome.IsHitTestVisibleInChrome="True">
+        <Border Style="{StaticResource PlayerDivider}"/>
+        <Button Click="MinimizePlayer" Style="{StaticResource IconTool}" FontSize="11" Content="&#xE921;" ToolTip="最小化"/>
+        <Button Click="MaximizePlayer" Style="{StaticResource IconTool}" FontSize="11" Content="&#xE922;" ToolTip="最大化或还原"/>
+        <Button Click="ReturnToBrowser" Style="{StaticResource IconTool}" FontSize="11" Content="&#xE8BB;" ToolTip="关闭播放"/>
+      </StackPanel>
+      <StackPanel x:Name="PlayerLinks" Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right"
+                  WindowChrome.IsHitTestVisibleInChrome="True" Margin="10,0,2,0">
+        <Button x:Name="InfoButton" Style="{StaticResource PlayerTool}" Padding="8,6" Click="ToggleStats"
+                ToolTip="查看播放信息（I）">
+          <StackPanel Orientation="Horizontal">
+            <Path Data="M0,8 V11 M4,4 V14 M8,1 V17 M12,6 V12 M16,4 V14" Stroke="{StaticResource Accent}"
+                  StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"/>
+            <TextBlock x:Name="Info" Foreground="#CDD0DE" FontSize="12" Margin="10,0,0,0"
+                       VerticalAlignment="Center" MaxWidth="240" TextTrimming="CharacterEllipsis" Text="正在载入…"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="LockButton" Style="{StaticResource PlayerTool}" Visibility="Collapsed" Click="LockScreen"
+                ToolTip="锁定全屏操作（Ctrl+L），按 Esc 解锁" AutomationProperties.Name="锁定全屏操作"
+                IsEnabled="{Binding IsEnabled, ElementName=Controls}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="15" VerticalAlignment="Center"/>
+            <TextBlock Text="锁定" Margin="6,0,0,0"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="SnapshotButton" Style="{StaticResource IconTool}" FontSize="16" Click="TakeSnapshot"
+                Content="&#xE722;" IsEnabled="False" ToolTip="截图（Ctrl+S），按住 Shift 可不带字幕"
+                AutomationProperties.Name="保存当前画面"/>
+        <Button x:Name="FloatButton" Style="{StaticResource IconTool}" Click="FloatPlayer"
+                ToolTip="桌面小窗，可置顶（Ctrl+Shift+M）" AutomationProperties.Name="桌面小窗"
+                IsEnabled="{Binding IsEnabled, ElementName=Controls}">
+          <Grid Width="20" Height="16">
+            <Rectangle Width="20" Height="15" RadiusX="2" RadiusY="2" Stroke="#EFF1F8" StrokeThickness="1.4"/>
+            <Border Width="10" Height="6" Margin="0,0,3,3" Background="#EFF1F8" HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom" CornerRadius="1"/>
+          </Grid>
+        </Button>
+        <StackPanel x:Name="Queue" Orientation="Horizontal" Visibility="Collapsed" Margin="6,0">
+          <Button x:Name="PreviousItemButton" Content="&#xE892;" Style="{StaticResource IconTool}" FontSize="15"
+                  Click="PreviousEpisode" ToolTip="上一集（P）"/>
+          <Button x:Name="EpisodeButton" Style="{StaticResource PlayerTool}" Padding="8,6" Click="ToggleEpisodes" ToolTip="换季、选集和连播（E）">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE8FD;" FontFamily="Segoe MDL2 Assets" Margin="0,0,7,0" VerticalAlignment="Center"/>
+              <TextBlock x:Name="QueueLabel" Text="选集"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="NextItemButton" Content="&#xE893;" Style="{StaticResource IconTool}" FontSize="15"
+                  Click="NextEpisode" ToolTip="下一集（N）"/>
+        </StackPanel>
+        <Button x:Name="PartyButton" Style="{StaticResource PlayerTool}" Padding="12,6" Click="ToggleRoom"
+                Background="#12FFB568" BorderBrush="#40FFB568" Margin="6,0" Visibility="Collapsed" ToolTip="一起看（T）">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE716;" FontFamily="Segoe MDL2 Assets" Margin="0,0,8,0" VerticalAlignment="Center"
+                       Foreground="{StaticResource Accent}"/>
+            <TextBlock x:Name="PartyLabel" Text="一起看" FontSize="13" MaxWidth="86" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+        </Button>
+      </StackPanel>
+      <TextBlock x:Name="Movie" TextTrimming="CharacterEllipsis" FontSize="16" VerticalAlignment="Center"
+                 FontWeight="SemiBold" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+    </DockPanel>
+    <StackPanel x:Name="Controls" DockPanel.Dock="Bottom" Background="{StaticResource PlayerBase}">
+      <Grid Margin="16,0" Height="30">
+        <!-- Slider 自带的点选会先吞掉按下事件且只改界面数值。统一由 BeginDrag 和 EndDrag 提交实际定位。 -->
+        <Slider x:Name="Timeline" Height="30" Minimum="0" Maximum="1" IsEnabled="False"
+              Foreground="{StaticResource TransportRail}" Background="#54D4D8EA" AutomationProperties.Name="播放进度"
+              AutomationProperties.HelpText="单击任意位置跳转，或拖动后松开。向上拖动或按住 Ctrl 精细定位，Esc 取消。"
+              IsMoveToPointEnabled="False" Focusable="False" PreviewMouseLeftButtonDown="BeginDrag"
+              PreviewMouseLeftButtonUp="EndDrag" LostMouseCapture="LostDrag" MouseMove="PreviewPosition"
+              MouseLeave="HidePosition" IsVisibleChanged="HidePositionOnCollapse"/>
+        <Canvas x:Name="TimelineMarks" Margin="6,0" Height="4" IsHitTestVisible="False">
+          <Border x:Name="BufferedBar" Background="#79FFF7E9" Height="4" CornerRadius="2"/>
+        </Canvas>
+        <Border x:Name="HoverMark" HorizontalAlignment="Left" Width="3" Height="14" Visibility="Collapsed"
+                IsHitTestVisible="False" CornerRadius="1.5" Background="#FFE5C2">
+          <Border.RenderTransform><TranslateTransform x:Name="HoverOffset"/></Border.RenderTransform>
+        </Border>
+      </Grid>
+      <Popup x:Name="SeekHint" PlacementTarget="{Binding ElementName=Timeline}" Placement="Relative"
+             AllowsTransparency="True" IsHitTestVisible="False" VerticalOffset="-33" Closed="PreviewClosed">
+        <Border x:Name="PreviewCard" Background="#FC191D28" BorderThickness="1" BorderBrush="#4DFFB568" Padding="7,6" CornerRadius="11">
+          <StackPanel>
+            <Grid x:Name="PreviewPicture" Width="224" Height="126" Background="Black" Visibility="Collapsed" Margin="0,0,0,6">
+              <Image x:Name="ChapterStill" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+              <Border VerticalAlignment="Bottom" HorizontalAlignment="Left" Background="#DA0D0F16" CornerRadius="4" Margin="5" Padding="6,3">
+                <TextBlock x:Name="ChapterCaption" FontSize="11" Foreground="#F5F6FC"/>
+              </Border>
+            </Grid>
+            <TextBlock x:Name="PositionHint" HorizontalAlignment="Center" Margin="6,1" Foreground="#FFD291" FontWeight="SemiBold"
+                       FontSize="13" MaxWidth="218" TextTrimming="CharacterEllipsis"/>
+            <play:ScrubRuler x:Name="ScrubScale" Width="224" Margin="0,4,0,1" Visibility="Collapsed"/>
+          </StackPanel>
+        </Border>
+      </Popup>
+      <Grid Margin="14,0,14,14" Height="48">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <DockPanel VerticalAlignment="Center">
+          <Button x:Name="Mute" Style="{StaticResource IconTool}" Content="&#xE767;" Click="ToggleMute" ToolTip="静音（M）"/>
+          <Slider Margin="0,0,5,0" VerticalAlignment="Center" x:Name="Volume" Width="92" Value="75" Minimum="0" Maximum="100"
+                  IsMoveToPointEnabled="True" Focusable="False" ValueChanged="ChangeVolume" ToolTip="音量（↑ ↓）"
+                  AutomationProperties.Name="音量"/>
+          <Border Style="{StaticResource PlayerDivider}"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="TimeLabel" Margin="10,0" FontSize="14" FontWeight="SemiBold"
+                       Cursor="Hand" ToolTip="跳转到时间（G）" MouseLeftButtonDown="EditPosition"
+                       Typography.NumeralAlignment="Tabular" Text="00:00  /  --:--"/>
+            <TextBlock x:Name="TightStatus" Text="{Binding Text, ElementName=PlaybackStatus}" FontSize="12"
+                       MaxWidth="116" Foreground="{StaticResource Quiet}" TextTrimming="CharacterEllipsis"
+                       Margin="{Binding Margin, ElementName=TimeLabel}" Visibility="Collapsed"/>
+          </StackPanel>
+          <Button x:Name="Skip" Visibility="Collapsed" Margin="5,0" VerticalAlignment="Center"
+                  Style="{StaticResource PlayAction}" Padding="12,6" FontSize="13" Click="SkipMarker"/>
+          <Button x:Name="StopAuto" Visibility="Collapsed" Margin="5,0" Background="{StaticResource Selected}" Foreground="{StaticResource Accent}"
+                  Style="{StaticResource PlayerTool}" Padding="9,6" FontSize="13" VerticalAlignment="Center" Click="CancelAutoPlay"
+                  Content="取消连播" ToolTip="本次播放不再自动切集"/>
+          <TextBlock x:Name="PlaybackStatus" Foreground="{StaticResource Quiet}" TextTrimming="CharacterEllipsis"
+                     FontSize="13" Margin="6,0" VerticalAlignment="Center" Text="正在打开影片…"/>
+        </DockPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="BackTen" Style="{StaticResource Jump}" Click="Rewind" ToolTip="后退 10 秒（←）" AutomationProperties.Name="后退 10 秒"/>
+          <Button x:Name="PlayButton" Width="48" Height="48" Style="{StaticResource PlayerDisc}" Margin="12,0"
+                  ContentTemplate="{StaticResource TransportGlyph}"
+                  Click="PlayPause" Content="&#xE769;" ToolTip="播放 / 暂停（空格）" AutomationProperties.Name="播放或暂停"/>
+          <Button x:Name="AheadTen" Style="{StaticResource Jump}" Tag="Forward" Click="Forward" ToolTip="前进 10 秒（→）" AutomationProperties.Name="前进 10 秒"/>
+        </StackPanel>
+        <StackPanel x:Name="PlaybackActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+          <Button x:Name="CommentButton" Style="{StaticResource PlayerTool}" Padding="5,6" Click="ClickComments"
+                  PreviewMouseRightButtonUp="ConfigureComments" ToolTip="载入本地弹幕（D）" AutomationProperties.Name="弹幕">
+            <StackPanel Orientation="Horizontal">
+              <Border x:Name="CommentBadge" Padding="4,0" Height="21" MinWidth="24" CornerRadius="5" BorderThickness="1"
+                      BorderBrush="{Binding Foreground, ElementName=CommentButton}">
+                <Path Data="M0,1 H13 M0,5 H8 M0,9 H4 M7,9 H13" Stroke="{Binding Foreground, ElementName=CommentButton}"
+                      StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <TextBlock x:Name="CommentState" Margin="5,0,0,0" Text="弹幕" VerticalAlignment="Center" FontSize="13"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="Quality" Style="{StaticResource PlayerTool}" Padding="9,6" Click="OpenPicture"
+                  FontSize="13" FontWeight="SemiBold" Content="原画" ToolTip="画面设置" Visibility="Collapsed"/>
+          <Button x:Name="VersionButton" Style="{StaticResource PlayerTool}" Padding="9,6" Click="ChooseVersion"
+                  Visibility="Collapsed" ToolTip="切换版本（V）" AutomationProperties.Name="切换版本" Foreground="{StaticResource Accent}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock x:Name="VersionName" Text="版本" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
+              <TextBlock x:Name="VersionArrow" FontFamily="Segoe MDL2 Assets" Text="&#xE70D;" Margin="7,0,0,0" FontSize="10" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="Rate" Content="1.0×" Style="{StaticResource PlayerTool}" Click="Speed"
+                  Background="#18FFFFFF" FontWeight="SemiBold" FontSize="13" Margin="0,0,6,0" ToolTip="单击选择倍速，长按或按住 L 临时加速"/>
+          <Button x:Name="AudioButton" Content="音轨" Style="{StaticResource PlayerTool}" Click="Audio" ToolTip="切换音轨"/>
+          <Button x:Name="SubtitleButton" Content="字幕" Style="{StaticResource PlayerTool}" Click="Subtitles" ToolTip="主字幕（S）和副字幕（Shift+S）"/>
+          <Button x:Name="Chapters" Visibility="Collapsed" Content="章节" Style="{StaticResource PlayerTool}" Click="ChooseChapter" ToolTip="选择章节"/>
+          <Border x:Name="ActionDivider" Style="{StaticResource PlayerDivider}"/>
+          <Button x:Name="More" Content="&#xE713;" Style="{StaticResource IconTool}" Click="PlaybackOptions" ToolTip="播放设置（Ctrl+,）"/>
+          <Button x:Name="MiniButton" Content="&#xE8A7;" Style="{StaticResource IconTool}" Click="ToggleMini" ToolTip="小窗播放，边看边选（Ctrl+M）" Visibility="Collapsed"/>
+          <Button x:Name="Screen" Style="{StaticResource IconTool}" Content="&#xE740;" Click="FullScreen" ToolTip="全屏（F）"/>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+    <DockPanel x:Name="MiniDock" DockPanel.Dock="Bottom" Height="52" Background="{StaticResource PlayerBase}" Visibility="Collapsed">
+      <Border x:Name="MiniRail" DockPanel.Dock="Top" Padding="0,4,0,4" Cursor="Hand" Background="Transparent"
+              MouseLeftButtonDown="SeekMini" ToolTip="{Binding Text, ElementName=TimeLabel}">
+        <ProgressBar Height="3" Style="{StaticResource OpeningRail}" IsHitTestVisible="False"
+                     Maximum="{Binding Maximum, ElementName=Timeline}" Value="{Binding Value, ElementName=Timeline, Mode=OneWay}"/>
+      </Border>
+      <Button x:Name="MiniPlay" Click="PlayPause" Style="{StaticResource PlayerDisc}" Margin="10,0,8,0" Width="28" Height="28" FontSize="12"
+              ContentTemplate="{StaticResource TransportGlyph}" Content="{Binding Content, ElementName=PlayButton}" ToolTip="播放或暂停"/>
+      <Button x:Name="MiniNext" Style="{StaticResource IconTool}" Width="28" Margin="0,0,4,0" FontSize="14"
+              Content="&#xE893;" Click="NextEpisode" ToolTip="下一项（N）" Visibility="Collapsed"/>
+      <Button x:Name="MiniClose" DockPanel.Dock="Right" Style="{StaticResource IconTool}" Width="32" Margin="0,0,5,0" FontSize="12"
+              Content="&#xE8BB;" Click="ReturnToBrowser" ToolTip="结束播放"/>
+      <Button x:Name="MiniRestore" DockPanel.Dock="Right" Style="{StaticResource IconTool}" Width="32" FontSize="14"
+              Content="&#xE8A7;" Click="ToggleMini" ToolTip="还原播放器"/>
+      <Button x:Name="MiniSwap" DockPanel.Dock="Right" Style="{StaticResource IconTool}" Width="32" FontSize="14"
+              Content="&#xE8AB;" Click="MoveMini" ToolTip="切换停靠位置"/>
+      <Button x:Name="MiniPin" DockPanel.Dock="Right" Style="{StaticResource IconTool}" Width="32" FontSize="14"
+              Click="PinFloating" Visibility="Collapsed" AutomationProperties.Name="切换桌面置顶"/>
+      <Button x:Name="MiniMute" DockPanel.Dock="Right" Style="{StaticResource IconTool}" Width="32" FontSize="15"
+              Click="ToggleMute" Content="{Binding Content, ElementName=Mute}" IsEnabled="{Binding IsEnabled, ElementName=Mute}"
+              ToolTip="{Binding ToolTip, ElementName=Mute}"/>
+      <TextBlock x:Name="MiniTitle" Cursor="SizeAll" Padding="0,9" ToolTip="拖动以移动小窗"
+                 MouseLeftButtonDown="GrabMini" MouseMove="DragMini" MouseLeftButtonUp="ReleaseMini" Text="{Binding Text, ElementName=Movie}" VerticalAlignment="Center"
+                 TextTrimming="CharacterEllipsis" FontSize="13" Margin="3,0,4,0"/>
+    </DockPanel>
+    <Border DockPanel.Dock="Right" x:Name="SidePanel" Width="320" Background="#11141D" Padding="16,15,12,12"
+            BorderThickness="1,0,0,0" BorderBrush="{StaticResource Line}" Visibility="Collapsed">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="3,0,0,14">
+          <Button DockPanel.Dock="Right" Style="{StaticResource IconTool}" FontSize="13" Content="&#xE711;" ToolTip="收起（Esc）" Click="HideSidePanel"/>
+          <StackPanel x:Name="StatsLinks" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                      Margin="0,0,4,0" Visibility="{Binding Visibility, ElementName=StatsPanel}"/>
+          <Border Width="3" Height="17" CornerRadius="2" Margin="0,0,10,0" Background="{StaticResource ActionFill}"/>
+          <TextBlock x:Name="PanelTitle" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </DockPanel>
+        <Grid x:Name="PanelPages">
+          <rooms:RoomPane x:Name="RoomView" Visibility="Collapsed"/>
+          <DockPanel x:Name="OptionsPanel" Visibility="Collapsed" LastChildFill="True">
+            <Border DockPanel.Dock="Top" Background="#0B0D14" CornerRadius="12" Padding="4" Margin="1,0,5,10">
+              <UniformGrid Rows="1">
+                <Button x:Name="PictureTab" Content="画面" Style="{StaticResource PlayerTool}" Click="SwitchOptions"/>
+                <Button x:Name="SoundTab" Content="声音" Style="{StaticResource PlayerTool}" Click="SwitchOptions"/>
+                <Button x:Name="CaptionTab" Content="字幕" Style="{StaticResource PlayerTool}" Click="SwitchOptions"/>
+                <Button x:Name="DanmakuTab" Content="弹幕" Style="{StaticResource PlayerTool}" Click="SwitchOptions"/>
+                <Button x:Name="KeysTab" Content="操作" Style="{StaticResource PlayerTool}" Click="SwitchOptions"/>
+              </UniformGrid>
+            </Border>
+            <ScrollViewer x:Name="OptionScroll" Style="{StaticResource FilmScroll}">
+              <StackPanel Margin="3,4,17,12">
+                <Border x:Name="SignalBox" CornerRadius="10" Padding="12,10" Background="{StaticResource Panel}">
+                  <DockPanel>
+                    <Path Data="M0,8 V11 M4,4 V14 M8,1 V17 M12,6 V12 M16,4 V14" Stroke="{StaticResource Accent}"
+                          StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          VerticalAlignment="Center" Margin="0,0,11,0"/>
+                    <TextBlock x:Name="LiveSignal" Foreground="#E4E6F0" TextWrapping="Wrap" FontSize="13" LineHeight="20"/>
+                  </DockPanel>
+                </Border>
+                <StackPanel x:Name="OptionRows"/>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+          <DockPanel x:Name="EpisodePanel" IsVisibleChanged="QueueVisibilityChanged">
+            <StackPanel x:Name="QueueHeader" DockPanel.Dock="Top" Margin="3,0,4,12">
+              <TextBlock x:Name="SeasonTitle" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              <DockPanel x:Name="QueueActions" Margin="0,12,0,10">
+                <Button x:Name="CompactQueue" DockPanel.Dock="Right" Style="{StaticResource IconTool}" Content="&#xE80A;" Click="ToggleQueueStyle" ToolTip="切换数字选集"/>
+                <Button x:Name="PlayingNow" DockPanel.Dock="Right" Style="{StaticResource PlayerTool}" Padding="10,7" FontSize="13" Content="当前集" Click="LocatePlaying" Foreground="{StaticResource Accent}" ToolTip="回到正在播放的一集"/>
+                <Button x:Name="AddFiles" Click="PickMore" Padding="11,7" FontSize="13" Margin="0,0,6,0" DockPanel.Dock="Left"
+                        Visibility="Collapsed" Content="＋ 视频" ToolTip="追加文件，可多选（Ctrl+O）"/>
+                <Button x:Name="AddFolder" Click="PickMore" Padding="11,7" FontSize="13" DockPanel.Dock="Left"
+                        Visibility="Collapsed" Content="＋ 文件夹" ToolTip="添加当前层视频（Ctrl+Shift+O）"/>
+                <Button x:Name="ShowSeasons" Click="ChooseSeason" Padding="10,7" Focusable="False" HorizontalContentAlignment="Stretch" ToolTip="选择其他季">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center" Text="&#xE70D;"/>
+                    <TextBlock x:Name="SeasonName" TextTrimming="CharacterEllipsis" FontSize="13"/>
+                  </DockPanel>
+                </Button>
+              </DockPanel>
+              <DockPanel x:Name="AutoRow" Margin="0,1,0,0">
+                <CheckBox x:Name="AutoPlay" DockPanel.Dock="Right" Style="{StaticResource Switch}" Focusable="False" AutomationProperties.Name="连续播放本季"/>
+                <Button x:Name="RepeatButton" DockPanel.Dock="Left" Style="{StaticResource PlayerTool}" FontSize="13" Padding="8,6" Margin="0,0,12,0" Click="RepeatMenu" ToolTip="选择循环方式"/>
+                <TextBlock x:Name="AutoLabel" Text="连续播放本季" FontSize="13" Foreground="{StaticResource Quiet}" VerticalAlignment="Center"/>
+              </DockPanel>
+              <TextBlock x:Name="EpisodeHint" Visibility="Collapsed" Margin="0,7,0,0" TextWrapping="Wrap" Foreground="#FFCF76" FontSize="13"/>
+            </StackPanel>
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,9,0,0" x:Name="EpisodePager">
+              <Button DockPanel.Dock="Left" x:Name="Earlier" Click="TurnEpisodes" Padding="12,6" Content="上一页"/>
+              <Button DockPanel.Dock="Right" x:Name="Later" Click="TurnEpisodes" Padding="12,6" Content="下一页"/>
+              <Button x:Name="PageJump" Style="{StaticResource PlayerTool}" Click="JumpToQueuePage" Padding="7,5"
+                      HorizontalAlignment="Center" Focusable="False" IsHitTestVisible="False">
+                <TextBlock x:Name="PageLabel" Foreground="{StaticResource Quiet}" VerticalAlignment="Center" FontSize="13"/>
+              </Button>
+            </DockPanel>
+            <ScrollViewer x:Name="EpisodeScroller" Style="{StaticResource FilmScroll}" ScrollChanged="QueueScrolled">
+              <StackPanel Margin="0,0,16,0">
+                <StackPanel x:Name="EpisodeRows"/>
+                <UniformGrid x:Name="QueueNumbers" Columns="5" Visibility="Collapsed"/>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+          <ScrollViewer x:Name="StatsPanel" Visibility="Collapsed" Style="{StaticResource FilmScroll}">
+            <StackPanel x:Name="StatsRows" Margin="2,0,18,0"/>
+          </ScrollViewer>
+        </Grid>
+      </DockPanel>
+    </Border>
+    <Grid x:Name="VideoArea" Background="Black" MouseLeftButtonDown="VideoClick" MouseRightButtonUp="VideoMenu"
+          MouseMove="PictureMove" MouseLeftButtonUp="PictureUp" LostMouseCapture="PictureLost" MouseWheel="WheelInput">
+      <Popup x:Name="UnlockPrompt" PlacementTarget="{Binding ElementName=VideoArea}" Placement="Relative"
+             AllowsTransparency="True" Focusable="False" StaysOpen="True">
+        <Button x:Name="UnlockButton" Style="{StaticResource PlayerTool}" Click="UnlockScreen" Padding="14,10"
+                Background="#E4161923" BorderBrush="#72FFB568" AutomationProperties.Name="解除全屏锁定">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="20" VerticalAlignment="Center"
+                       Foreground="{StaticResource Accent}" Margin="0,0,12,0"/>
+            <StackPanel>
+              <TextBlock Text="点击解锁" FontSize="14" FontWeight="SemiBold"/>
+              <TextBlock Text="或按 Esc" FontSize="12" Foreground="#CCD1DD" Margin="0,2,0,0"/>
+            </StackPanel>
+          </StackPanel>
+        </Button>
+      </Popup>
+      <play:OpeningScene x:Name="Loading" Tag="{Binding Text, ElementName=Movie}">
+        <StackPanel>
+          <ProgressBar x:Name="OpeningProgress" Margin="0,4,0,14" IsIndeterminate="True" Maximum="1"
+                       Height="4" HorizontalAlignment="Left" Width="216" Style="{StaticResource OpeningRail}"/>
+          <WrapPanel>
+            <TextBlock x:Name="LoadingText" Text="正在打开影片…" Foreground="#E5E7F0" TextWrapping="Wrap"/>
+            <TextBlock x:Name="WaitTime" Foreground="#BEC2D2"/>
+          </WrapPanel>
+          <StackPanel Orientation="Horizontal">
+            <Button x:Name="SkipOpening" Content="立即播放" Padding="21,8" Margin="0,19,10,0"
+                    Style="{StaticResource PlayAction}" Visibility="Collapsed" Focusable="False"
+                    ToolTip="跳过本次预缓冲（空格）" Click="SkipPrebuffer"/>
+            <Button x:Name="CancelOpening" Content="取消播放" Padding="21,8" Margin="0,19,0,0"
+                    Style="{StaticResource RoundButton}" Visibility="Collapsed" Background="#26FFFFFF"
+                    ToolTip="取消并返回（Esc）" Click="ReturnToBrowser"/>
+          </StackPanel>
+        </StackPanel>
+      </play:OpeningScene>
+      <play:VideoSurface x:Name="Video" Visibility="Hidden" Focusable="False" IsHitTestVisible="False"/>
+      <play:OpeningScene x:Name="Recovery" Tag="{Binding Text, ElementName=Movie}"
+                         Artwork="{Binding Artwork, ElementName=Loading}" Problem="True" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock x:Name="FailureText" LineHeight="23" FontSize="15" Foreground="#E3E5EF" TextWrapping="Wrap"/>
+          <TextBlock x:Name="RetryPosition" Foreground="{StaticResource Accent}" Margin="0,6,0,0"/>
+          <TextBlock x:Name="FailedVersion" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"
+                     Foreground="{StaticResource Quiet}" FontSize="13" Visibility="Collapsed"/>
+          <WrapPanel HorizontalAlignment="Left" Margin="0,18,0,0">
+            <Button x:Name="RetryPlayback" Content="重新播放" Style="{StaticResource Primary}" Padding="24,11"
+                    Click="TryAgain" ToolTip="从上次位置重试（Enter）"/>
+            <Button x:Name="RetrySoftware" Content="尝试软解" Margin="10,0,0,0" Padding="20,11" Click="TryAgain"
+                    ToolTip="本次播放改用软件解码和 PCM 声音输出"/>
+            <Button x:Name="RetryVersion" Content="换个版本" Margin="10,0,0,0" Padding="16,11" Click="ChooseVersion"
+                    ToolTip="选择同一影片的其他版本（V）" Visibility="Collapsed"/>
+            <Button x:Name="RetryFile" Margin="10,0,0,0" Padding="14,11" Click="AnotherFile" Visibility="Collapsed"/>
+            <Button x:Name="CancelPlayback" Content="返回选片" Margin="10,0,0,0" Padding="16,11" Click="ReturnToBrowser"/>
+          </WrapPanel>
+          <Button x:Name="RetryFromStart" Content="从头重新播放" Style="{StaticResource PlayerTool}" HorizontalAlignment="Left"
+                  Margin="0,9,0,0" Padding="12,6" Visibility="Collapsed" Click="TryAgain"/>
+        </StackPanel>
+      </play:OpeningScene>
+    </Grid>
+  </DockPanel>
+</UserControl>

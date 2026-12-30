@@ -1,0 +1,42 @@
+<UserControl x:Class="Lumora.Windows.Playback.DecoderCard" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False" UseLayoutRounding="True" Margin="1,1,1,8">
+  <Border CornerRadius="12" BorderThickness="1" BorderBrush="#27B0BDD5" Padding="12,10,11,10">
+    <Border.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#232F40"/>
+        <GradientStop Color="#1C2232" Offset=".6"/>
+        <GradientStop Color="#1B1D29" Offset="1"/>
+      </LinearGradientBrush>
+    </Border.Background>
+    <StackPanel>
+      <DockPanel>
+        <Button x:Name="MoreInfo" DockPanel.Dock="Right" Style="{StaticResource PlayerTool}" FontSize="12"
+                Foreground="{StaticResource Accent}" Padding="7,5" Margin="3,-4,-5,0"
+                ToolTip="查看实际解码、丢帧和音画差 (I)" AutomationProperties.Name="查看播放信息">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="播放信息"/>
+            <Path Data="M1,1 L5,5 L1,9" Stroke="{StaticResource Accent}" StrokeThickness="1.4"
+                  StrokeLineJoin="Round" VerticalAlignment="Center" Margin="6,1,0,0"/>
+          </StackPanel>
+        </Button>
+        <Border x:Name="Marker" Width="24" Height="24" CornerRadius="7" Margin="0,0,9,0">
+          <Path x:Name="Chip" Width="18" Height="18" StrokeThickness="1.3" StrokeLineJoin="Round"
+                StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                Data="M4,4 H14 V14 H4 Z M7,7 H11 V11 H7 Z M7,2 V4 M11,2 V4 M7,14 V16 M11,14 V16 M2,7 H4 M2,11 H4 M14,7 H16 M14,11 H16"/>
+        </Border>
+        <TextBlock x:Name="Route" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                   VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+      </DockPanel>
+      <DockPanel Margin="0,9,0,0">
+        <Border Background="#18FFFFFF" CornerRadius="4" Padding="6,2" Margin="0,0,8,0">
+          <TextBlock x:Name="SizeLabel" FontSize="12" FontWeight="SemiBold" Foreground="#F6E2C9"/>
+        </Border>
+        <TextBlock x:Name="Format" FontSize="13" Foreground="#F0F3FA" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+      <TextBlock x:Name="Advice" FontSize="12" Foreground="#C0C9DC" Margin="0,7,0,0"
+                 LineHeight="18" TextWrapping="Wrap"/>
+    </StackPanel>
+  </Border>
+</UserControl>

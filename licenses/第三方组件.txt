@@ -1,0 +1,31 @@
+拾光 Windows x64 本地预览版第三方组件
+
+仅供本地开发验证。公开分发前需要完成播放内核及其链接依赖的许可和对应源码核查。
+
+邀请二维码在本机使用 QRCoder 1.10.0 生成，不上传房间码或登录信息。
+NuGet 来源 https://www.nuget.org/packages/QRCoder/1.10.0
+上游源码 https://github.com/Shane32/QRCoder/tree/5b9e5213b89adacf5354a7297b1c32ffb6507676
+许可证 MIT，原文见 QRCoder-LICENSE.txt。
+
+libmpv 动态库来自 Endpne.LibMPV.Windows 0.41.0 的 build/x64/libmpv-2.dll。
+NuGet 来源 https://www.nuget.org/packages/Endpne.LibMPV.Windows/0.41.0
+运行时版本 mpv v0.41.0-85-g468d34c9b
+上游源码 https://github.com/mpv-player/mpv/tree/468d34c9b
+DLL 的 SHA-256 为 38acd030006062830d792a958c5f2adc293fa965996797980ec73d9610c309f4。
+运行时报告 FFmpeg N-122476-g685ceebd4，上游源码 https://github.com/FFmpeg/FFmpeg/tree/685ceebd4
+动态库按原样独立放置，允许替换兼容版本。
+上游版权说明和许可证原文见 mpv-Copyright.txt、mpv-LICENSE.LGPL.txt 和 mpv-LICENSE.GPL.txt。
+
+该 NuGet 包元数据声明 LGPL-2.1-or-later。实测上述 DLL 的 mpv-configuration
+包含 -Ddvdnav=enabled 和 -Drubberband=enabled，未见 -Dgpl=false。
+mpv-Copyright.txt 将 stream/dvdnav.c 列为 GPL 专属文件。应按含 GPL 组件的构建审查，
+不能仅凭 NuGet 元数据或独立动态库形式认定整个组合满足 LGPL 分发条件。
+上游链接仅用于识别版本。当前预览包未附完整对应源码、补丁和构建脚本。
+对外分发前还需核实 FFmpeg、DVD 导航、Rubber Band 等链接组件的准确版本和授权、
+整套软件的许可兼容性，并按最终适用许可落实源码提供和版权声明义务。
+
+Microsoft .NET 10、Windows Desktop 和 ASP.NET Core 运行时来自官方 x64 运行时包。
+构建时实际解析的版本见 运行时版本.txt。许可证及随包第三方声明见
+Microsoft.*-LICENSE* 和 Microsoft.*-THIRD-PARTY-NOTICES*。
+Windows Desktop 10.0.16 运行时包只附 LICENSE，另随附桌面 SDK 提供的补充声明（如有）。
+项目 https://github.com/dotnet/runtime  https://github.com/dotnet/wpf  https://github.com/dotnet/aspnetcore

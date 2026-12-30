@@ -1,0 +1,79 @@
+<UserControl x:Class="Lumora.Windows.Playback.SignalOverview" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Focusable="False"
+             Margin="0,2,0,13" UseLayoutRounding="True">
+  <UserControl.Resources>
+    <Style x:Key="Metric" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
+      <Setter Property="FontSize" Value="18"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="MetricName" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#BCC4D6"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="0,2,0,0"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+    </Style>
+  </UserControl.Resources>
+  <Border CornerRadius="13" BorderBrush="#21FFDFB4" BorderThickness="1" Padding="12,8,12,13">
+    <Border.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.85">
+        <GradientStop Color="#342A2A"/>
+        <GradientStop Color="#202332" Offset=".57"/>
+        <GradientStop Color="#191D29" Offset="1"/>
+      </LinearGradientBrush>
+    </Border.Background>
+    <StackPanel>
+      <DockPanel>
+        <Button x:Name="Adjust" Style="{StaticResource PlayerTool}" Padding="8,6" Margin="6,0,-4,0"
+                Foreground="{StaticResource Accent}" DockPanel.Dock="Right" FontSize="12" ToolTip="调整视频解码和画质处理"
+                Focusable="True" AutomationProperties.Name="调整解码设置">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock x:Name="AdjustTitle" Text="调整解码"/>
+            <Path Data="M1,1 L5,5 L1,9" Stroke="{StaticResource Accent}" StrokeThickness="1.4"
+                  StrokeLineJoin="Round" VerticalAlignment="Center" Margin="7,1,0,0"/>
+          </StackPanel>
+        </Button>
+        <Ellipse x:Name="Lamp" Width="7" Height="7" Fill="#73E5B6" Margin="1,1,8,0" VerticalAlignment="Center"/>
+        <TextBlock x:Name="PathName" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+      </DockPanel>
+      <DockPanel Margin="1,7,0,14">
+        <TextBlock x:Name="Definition" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="26" FontWeight="Bold"
+                   Foreground="#FFD29E" VerticalAlignment="Center" Margin="0,0,14,0"/>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock x:Name="Codec" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="Range" FontSize="12" Foreground="#C9CDDA" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+      </DockPanel>
+      <Border Height="1" Background="#22FFFFFF" Margin="1,0,1,9"/>
+      <UniformGrid Rows="1">
+        <StackPanel ToolTip="内核根据最近十帧的时长估算，单位 fps。丢帧和定位时可能不准，不能代表屏幕实际刷新率。">
+          <TextBlock Style="{StaticResource Metric}" x:Name="Fps"/>
+          <TextBlock Style="{StaticResource MetricName}" Text="估算帧率"/>
+        </StackPanel>
+        <StackPanel ToolTip="当前片源累计跳过解码的帧数">
+          <TextBlock Style="{StaticResource Metric}" x:Name="DecodeDrops"/>
+          <TextBlock Style="{StaticResource MetricName}" Text="解码丢帧"/>
+        </StackPanel>
+        <StackPanel ToolTip="已解码但未及时呈现的累计帧数">
+          <TextBlock Style="{StaticResource Metric}" x:Name="RenderDrops"/>
+          <TextBlock Style="{StaticResource MetricName}" Text="渲染丢帧"/>
+        </StackPanel>
+      </UniformGrid>
+      <UniformGrid x:Name="FlowBar" Rows="1" Margin="0,10,0,6" Height="6"
+                   ToolTip="从左到右约每秒一格。灰色为尚未采样，绿色为未见丢帧，蓝色为单次丢帧，橙色为多帧丢失、进度落后或音画差较大。"/>
+      <DockPanel Margin="1,0">
+        <TextBlock x:Name="FlowWindow" Foreground="#C7CDDC" FontSize="12" DockPanel.Dock="Right"/>
+        <TextBlock x:Name="FlowTitle" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+      <TextBlock x:Name="FlowDetail" FontSize="12" Foreground="#BBC1D2" Margin="1,2,0,0"
+                 TextTrimming="CharacterEllipsis"/>
+      <Button x:Name="Relief" Visibility="Collapsed" Style="{StaticResource PlayerTool}"
+              Background="#24FFB568" BorderBrush="{StaticResource DrawerOutline}" Foreground="{StaticResource Accent}"
+              Padding="6,5" Margin="0,8,0,0" FontSize="13" FontWeight="SemiBold" Focusable="True"/>
+    </StackPanel>
+  </Border>
+</UserControl>

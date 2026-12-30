@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>Lumora.ico</ApplicationIcon>
+    <AssemblyName>Lumora</AssemblyName>
+    <RootNamespace>Lumora.Windows</RootNamespace>
+    <Product>拾光 · Lumora</Product>
+    <AssemblyTitle>$(Product)</AssemblyTitle>
+    <Version>0.9.0</Version>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <EmbeddedResource Include="Brand.json" LogicalName="Lumora.Brand.json" />
+    <Resource Include="Icon.png" />
+    <Resource Include="Twilight.jpg" />
+    <PackageReference Include="Endpne.LibMPV.Windows" Version="0.41.0" ExcludeAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="QRCoder" Version="1.10.0" GeneratePathProperty="true" />
+    <Content Include="$(PkgEndpne_LibMPV_Windows)/build/x64/libmpv-2.dll" Link="libmpv-2.dll" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <InternalsVisibleTo Include="Lumora.Tests" />
+  </ItemGroup>
+</Project>

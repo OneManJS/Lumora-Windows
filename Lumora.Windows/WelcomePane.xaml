@@ -1,0 +1,161 @@
+<UserControl x:Class="Lumora.Windows.WelcomePane" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False" Background="{StaticResource Canvas}">
+  <UserControl.Resources>
+    <Style x:Key="InputIcon" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+      <Setter Property="IsHitTestVisible" Value="False"/>
+      <Setter Property="Foreground" Value="#B9B9CA"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+      <Setter Property="Margin" Value="16,0,0,0"/>
+    </Style>
+    <Style x:Key="InputLabel" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#DBDCE6"/>
+      <Setter Property="Margin" Value="1,0,0,8"/>
+    </Style>
+  </UserControl.Resources>
+  <Grid ClipToBounds="True">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="42*" MinWidth="406" MaxWidth="680"/><ColumnDefinition Width="58*"/></Grid.ColumnDefinitions>
+    <Grid Grid.ColumnSpan="2" ClipToBounds="True" IsHitTestVisible="False">
+      <Grid x:Name="Scene" HorizontalAlignment="Right" ClipToBounds="True">
+        <!-- 星轨与日落共用一组画面坐标，窗口缩放时保持相对位置。 -->
+        <Canvas>
+          <Canvas x:Name="Artwork" Width="1060" Height="1284">
+            <Canvas.RenderTransform><ScaleTransform x:Name="ArtScale"/></Canvas.RenderTransform>
+            <Image Source="{StaticResource Twilight}" Width="1060" Height="1284" Stretch="Fill"/>
+            <Path StrokeThickness="1.2" Data="M270,672 C281,469 454,310 654,343 C793,365 902,480 923,617">
+              <Path.Stroke>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                  <GradientStop Offset="0" Color="#00FFE9C8"/>
+                  <GradientStop Offset=".48" Color="#80FFE9C8"/>
+                  <GradientStop Offset="1" Color="#00FFE9C8"/>
+                </LinearGradientBrush>
+              </Path.Stroke>
+            </Path>
+            <Path Canvas.Left="639" Canvas.Top="328" Fill="#FFF0CD" Data="M15,0 Q16,14 30,15 Q16,16 15,30 Q14,16 0,15 Q14,14 15,0"/>
+          </Canvas>
+        </Canvas>
+        <Border>
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+              <GradientStop Offset="0" Color="#9B0D0F16"/>
+              <GradientStop Offset=".22" Color="#000D0F16"/>
+              <GradientStop Offset=".64" Color="#000D0F16"/>
+              <GradientStop Offset="1" Color="#BD0D0F16"/>
+            </LinearGradientBrush>
+          </Border.Background>
+        </Border>
+        <Border>
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+              <GradientStop Offset="0" Color="#FF0D0F16"/>
+              <GradientStop Offset=".13" Color="#F70D0F16"/>
+              <GradientStop Offset=".29" Color="#C40D0F16"/>
+              <GradientStop Offset=".46" Color="#290D0F16"/>
+              <GradientStop Offset=".64" Color="#000D0F16"/>
+            </LinearGradientBrush>
+          </Border.Background>
+        </Border>
+      </Grid>
+    </Grid>
+    <ScrollViewer Style="{StaticResource FilmScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel x:Name="Form" Margin="42,50,28,35" VerticalAlignment="Center" MaxWidth="366">
+        <StackPanel x:Name="Wordmark" Orientation="Horizontal" Margin="-4,0,0,34">
+          <Image x:Name="Mark" Source="/Lumora;component/Icon.png" Width="54" Height="54" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock x:Name="BrandText" MaxWidth="268" TextTrimming="CharacterEllipsis" Text="拾光" VerticalAlignment="Center" FontWeight="Bold" FontSize="27" Margin="10,0,0,3"/>
+          <TextBlock x:Name="Subtitle" Text="Lumora" VerticalAlignment="Center" FontSize="25" FontWeight="SemiBold" Margin="10,0,0,0" Foreground="#E3E2EE"/>
+        </StackPanel>
+        <TextBlock x:Name="Headline" Text="登录媒体库" FontSize="31" FontWeight="SemiBold" Margin="0,0,0,25"/>
+        <StackPanel x:Name="Fields">
+          <TextBlock x:Name="AddressTitle" Text="服务器地址" Style="{StaticResource InputLabel}"/>
+          <Grid x:Name="AddressRow" Margin="0,0,0,18">
+            <TextBox x:Name="ServerBox" AutomationProperties.Name="服务器地址" MaxLength="2048" Padding="44,0,14,0" Height="47"/>
+            <TextBlock Text="&#xE774;" Style="{StaticResource InputIcon}"/>
+          </Grid>
+          <TextBlock Text="用户名" Style="{StaticResource InputLabel}"/>
+          <Grid x:Name="UserRow" Margin="0,0,0,18">
+            <TextBox x:Name="NameBox" AutomationProperties.Name="用户名" MaxLength="128" Padding="44,0,14,0" Height="47"/>
+            <TextBlock Text="&#xE77B;" Style="{StaticResource InputIcon}"/>
+          </Grid>
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" x:Name="CapsWarning" Foreground="{StaticResource Accent}" Visibility="Collapsed"
+                       FontSize="13" Margin="0,0,0,8" Text="大写锁定已开启"/>
+            <TextBlock Text="密码" Style="{StaticResource InputLabel}"/>
+          </DockPanel>
+          <Grid>
+            <PasswordBox x:Name="Password" AutomationProperties.Name="密码" MaxLength="512" Padding="44,0,14,0" Height="47"/>
+            <TextBlock Text="&#xE72E;" Style="{StaticResource InputIcon}"/>
+          </Grid>
+          <CheckBox x:Name="Remember" Margin="1,18,0,0" Foreground="#D5D6E1" Content="在此电脑上保持登录"
+                    ToolTip="使用 Windows 当前用户保护登录凭据。公用电脑请勿勾选。"/>
+          <TextBlock x:Name="LoginError" Foreground="#FFABAB" TextWrapping="Wrap" Margin="0,3" MinHeight="18"/>
+          <Button x:Name="LoginButton" Content="登录" Style="{StaticResource Primary}" FontSize="16"
+                  IsDefault="True" Height="48"/>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <Border x:Name="LocalActions" Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Center"
+            CornerRadius="22" Padding="24,20,24,23" BorderBrush="#42E6D7FF" BorderThickness="1">
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+          <GradientStop Color="#DB2E283C" Offset="0"/>
+          <GradientStop Color="#F4161726" Offset="1"/>
+        </LinearGradientBrush>
+      </Border.Background>
+      <StackPanel>
+        <DockPanel>
+          <Button x:Name="LocalSettings" DockPanel.Dock="Right" Padding="8,5" Background="Transparent"
+                  Margin="0,0,-8,0" Foreground="#D8D7E6" ToolTip="调整本地播放、解码与字幕设置">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" Margin="0,0,8,0"/>
+              <TextBlock Text="播放设置" FontSize="13"/>
+            </StackPanel>
+          </Button>
+          <StackPanel Orientation="Horizontal">
+            <Path Stroke="{StaticResource Accent}" StrokeThickness="1.7" StrokeLineJoin="Round"
+                  VerticalAlignment="Center" Margin="1,0,10,0"
+                  Data="M3,1 H19 Q22,1 22,4 V14 Q22,17 19,17 H3 Q0,17 0,14 V4 Q0,1 3,1 Z M7,21 H15 M9,6 L14,9 9,12 Z"/>
+            <TextBlock Text="本地播放" FontWeight="SemiBold" FontSize="20" VerticalAlignment="Center"/>
+          </StackPanel>
+        </DockPanel>
+        <TextBlock x:Name="LocalHint" Text="把视频或文件夹拖到窗口，无需登录即可播放。" FontSize="13"
+                   Foreground="#D1CFDD" TextWrapping="Wrap" LineHeight="21" Margin="1,6,0,16"/>
+        <UniformGrid Rows="1">
+          <Button x:Name="OpenLocal" Style="{StaticResource FeatureAction}" Padding="0" Margin="0,0,5,0"
+                  ToolTip="打开一个或多个本地视频（Ctrl+O）" AutomationProperties.Name="打开本地视频"
+                  Background="#21FFFFFF" BorderBrush="#33FFFFFF">
+            <StackPanel Orientation="Horizontal">
+              <Path Fill="#FFC581" Data="M0,1.4 Q0,-.7 2,.5 L11,5.5 Q13,6.6 11,7.8 L2,13 Q0,14 0,12 Z"
+                    VerticalAlignment="Center" Margin="0,0,9,0"/>
+              <TextBlock Text="打开视频" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              <TextBlock x:Name="OpenHint" Text="Ctrl+O" FontSize="12" Foreground="#CCCADD" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="OpenFolder" Style="{StaticResource FeatureAction}" Padding="0" Margin="5,0,0,0"
+                  ToolTip="打开文件夹中的视频，不含子文件夹（Ctrl+Shift+O）" AutomationProperties.Name="打开文件夹"
+                  Background="#16FFFFFF" BorderBrush="#33FFFFFF">
+            <StackPanel Orientation="Horizontal">
+              <Path Stroke="#FFD196" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round"
+                    Data="M1,13 V3 Q1,1 3,1 H7 L9.5,3.5 H15 Q17,3.5 17,5.5 V13 Q17,15 15,15 H3 Q1,15 1,13 Z M1,6.5 H17"
+                    VerticalAlignment="Center" Margin="0,0,9,0"/>
+              <TextBlock Text="打开文件夹" VerticalAlignment="Center"/>
+              <TextBlock x:Name="FolderHint" Text="Ctrl+Shift+O" FontSize="12" Foreground="#CCCADD" Margin="10,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </UniformGrid>
+      </StackPanel>
+    </Border>
+    <Border x:Name="FileCue" Grid.ColumnSpan="2" Background="#AA0D0F16" Margin="18" CornerRadius="22"
+            BorderThickness="2" BorderBrush="{StaticResource Accent}" IsHitTestVisible="False" Visibility="Collapsed">
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Border Background="{StaticResource ActionFill}" Width="68" Height="68" CornerRadius="34" Margin="0,0,0,18">
+          <Path Stroke="{StaticResource OnAccent}" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Data="M16,0 V20 M7,11 L16,20 25,11 M1,20 V26 Q1,29 5,29 H27 Q31,29 31,26 V20"/>
+        </Border>
+        <TextBlock x:Name="DropLabel" FontSize="27" FontWeight="SemiBold" TextAlignment="Center"/>
+        <TextBlock Text="原文件会保留在原处" TextAlignment="Center" FontSize="15" Margin="0,8,0,0" Foreground="#E1E1EC"/>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

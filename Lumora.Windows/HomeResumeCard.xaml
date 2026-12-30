@@ -1,0 +1,70 @@
+<Button x:Class="Lumora.Windows.HomeResumeCard" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Margin="7,0" Cursor="Hand" FocusVisualStyle="{x:Null}" Foreground="{StaticResource Ink}">
+  <Button.Template>
+    <ControlTemplate TargetType="Button">
+      <Grid>
+        <ContentPresenter x:Name="Face"/>
+        <Border x:Name="Edge" CornerRadius="14" BorderThickness="1" BorderBrush="#1FFFFFFF" IsHitTestVisible="False"/>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter TargetName="Edge" Property="BorderBrush" Value="#B8FFD29B"/>
+        </Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True">
+          <Setter TargetName="Edge" Property="BorderBrush" Value="#FFB568"/>
+          <Setter TargetName="Edge" Property="BorderThickness" Value="2"/>
+        </Trigger>
+        <Trigger Property="IsPressed" Value="True">
+          <Setter TargetName="Face" Property="Opacity" Value=".78"/>
+        </Trigger>
+        <Trigger Property="IsEnabled" Value="False">
+          <Setter TargetName="Face" Property="Opacity" Value=".5"/>
+        </Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate>
+  </Button.Template>
+  <Grid x:Name="Frame" Background="{StaticResource Panel}" SizeChanged="FitFrame">
+    <Border x:Name="Scene" RenderTransformOrigin=".5,.5" RenderOptions.BitmapScalingMode="HighQuality">
+      <Border.RenderTransform><ScaleTransform x:Name="Zoom"/></Border.RenderTransform>
+    </Border>
+    <Border x:Name="Shade">
+      <Border.Background>
+        <LinearGradientBrush StartPoint=".5,0" EndPoint=".5,1">
+          <GradientStop Color="#00080B12" Offset=".12"/>
+          <GradientStop Color="#1C080B12" Offset=".36"/>
+          <GradientStop Color="#B9080B12" Offset=".69"/>
+          <GradientStop Color="#F5080B12" Offset="1"/>
+        </LinearGradientBrush>
+      </Border.Background>
+    </Border>
+    <DockPanel Margin="15,13,15,14">
+      <Border x:Name="Poster" CornerRadius="8" Visibility="Collapsed" Margin="0,0,15,0"
+              BorderThickness="1" BorderBrush="#24FFFFFF" VerticalAlignment="Center"
+              RenderOptions.BitmapScalingMode="HighQuality"/>
+      <Grid>
+        <Border x:Name="Badge" Background="#AC0B0D16" HorizontalAlignment="Left" VerticalAlignment="Top"
+                CornerRadius="6" Padding="8,4" Visibility="Collapsed">
+          <TextBlock x:Name="Category" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+        </Border>
+        <StackPanel x:Name="Titles" VerticalAlignment="Bottom" Margin="0,0,46,36">
+          <TextBlock x:Name="Heading" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="Subtitle" FontSize="13" Foreground="#D2D6E0" Margin="0,5,0,0"
+                     TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
+        </StackPanel>
+        <TextBlock x:Name="Position" FontSize="13" Foreground="#E0E4ED" VerticalAlignment="Bottom"
+                   Margin="0,0,45,13" TextTrimming="CharacterEllipsis"/>
+        <Border x:Name="Play" Width="36" Height="36" CornerRadius="18" Background="{StaticResource ActionFill}"
+                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,16">
+          <Path Fill="{StaticResource OnAccent}" Margin="3,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Data="M0,1.5 Q0,-.7 2,.4 L11,5.7 Q13,7 11,8.3 L2,13.6 Q0,14.7 0,12.5 Z"/>
+        </Border>
+        <Border x:Name="Track" VerticalAlignment="Bottom" Background="#46FFFFFF" Height="4" CornerRadius="2"
+                SizeChanged="FitProgress">
+          <Border x:Name="Progress" HorizontalAlignment="Left" Background="{StaticResource ActionFill}" CornerRadius="2"/>
+        </Border>
+      </Grid>
+    </DockPanel>
+  </Grid>
+</Button>

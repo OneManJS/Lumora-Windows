@@ -1,0 +1,55 @@
+<UserControl x:Class="Lumora.Windows.Playback.SkipEditor" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Margin="1,14,2,7" Focusable="False">
+  <UserControl.Resources>
+    <Style x:Key="LengthInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+      <Setter Property="MaxLength" Value="16"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="FontFamily" Value="Consolas"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Height" Value="35"/>
+      <Setter Property="Padding" Value="10,0,4,0"/>
+    </Style>
+    <Style x:Key="TakeTime" TargetType="Button" BasedOn="{StaticResource PlayerTool}">
+      <Setter Property="Background" Value="{StaticResource Raised}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Padding" Value="9,7"/>
+      <Setter Property="Margin" Value="6,0,0,0"/>
+    </Style>
+  </UserControl.Resources>
+  <StackPanel>
+    <DockPanel>
+      <Button x:Name="Remove" DockPanel.Dock="Right" Style="{StaticResource PlayerTool}" Content="清除"
+              FontSize="12" Foreground="{StaticResource Accent}" Padding="8,6" ToolTip="清除本次自定时长，不影响服务器标记"/>
+      <TextBlock Text="自定片头片尾" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="15"/>
+    </DockPanel>
+    <TextBlock x:Name="FormatTip" FontSize="13" Foreground="{StaticResource Quiet}"
+               Text="填写秒数或分:秒。填 0 表示不设置。" Margin="0,4,0,11"/>
+    <DockPanel Margin="0,0,0,8">
+      <TextBlock Text="片头时长" FontSize="13" VerticalAlignment="Center" Width="67"/>
+      <Button x:Name="FromStart" DockPanel.Dock="Right" Style="{StaticResource TakeTime}" Content="到这里"
+              ToolTip="用当前画面作为片头结束位置"/>
+      <TextBox x:Name="Intro" Style="{StaticResource LengthInput}" AutomationProperties.Name="从片头开始的时长"/>
+    </DockPanel>
+    <DockPanel Margin="0,0,0,6">
+      <TextBlock Text="片尾时长" FontSize="13" VerticalAlignment="Center" Width="67"/>
+      <Button x:Name="ToEnd" DockPanel.Dock="Right" Style="{StaticResource TakeTime}" Content="从这里"
+              ToolTip="用当前画面作为片尾开始位置"/>
+      <TextBox x:Name="Credits" Style="{StaticResource LengthInput}" AutomationProperties.Name="到片尾结束的时长"/>
+    </DockPanel>
+    <UniformGrid x:Name="Flags" Columns="1">
+      <DockPanel Margin="1,5,3,5" x:Name="GroupRow">
+        <CheckBox x:Name="Group" Style="{StaticResource Switch}" DockPanel.Dock="Right"/>
+        <TextBlock x:Name="GroupName" VerticalAlignment="Center" FontSize="13"/>
+      </DockPanel>
+      <DockPanel x:Name="AutoRow" Margin="1,5,3,7" ToolTip="自定片段倒计时 3 秒后跳过，不影响媒体库已有标记">
+        <CheckBox x:Name="Automatic" Style="{StaticResource Switch}" DockPanel.Dock="Right" AutomationProperties.Name="自定片段倒计时跳过"/>
+        <TextBlock x:Name="AutoText" VerticalAlignment="Center" FontSize="13" Text="自定片段倒计时 3 秒后跳过"/>
+      </DockPanel>
+    </UniformGrid>
+    <Button x:Name="Apply" Style="{StaticResource PlayerTool}" Background="{StaticResource ActionFill}"
+            Foreground="{StaticResource OnAccent}" Padding="9,8" FontWeight="SemiBold" Content="应用到本片"/>
+    <TextBlock x:Name="Note" TextWrapping="Wrap" LineHeight="19" FontSize="12" Margin="0,8,0,0"
+               Foreground="{StaticResource Quiet}"/>
+  </StackPanel>
+</UserControl>

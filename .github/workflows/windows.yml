@@ -1,0 +1,69 @@
+name: 打包 Windows 客户端
+on:
+  workflow_dispatch:
+    inputs:
+      server:
+        description: 预设服务器地址（可含子路径，留空由用户填写）
+        type: string
+        required: false
+      icon:
+        description: 正方形 PNG 或 ICO（仓库相对路径或 HTTPS 链接，留空用默认图标）
+        type: string
+        required: false
+      name:
+        description: 应用名称（留空使用拾光）
+        type: string
+        required: false
+      version:
+        description: 发行版本号（如 0.9.1，留空沿用项目版本）
+        type: string
+        required: false
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.405'
+      - name: 运行登录与升级回归
+        run: |
+          dotnet build Lumora.Tests -c Release -p:RestoreLockedMode=true
+          if ($LASTEXITCODE) { throw '测试项目构建失败' }
+          dotnet run --project Lumora.Tests -c Release --no-build -- --release-check unused output/check
+      - name: 准备 NSIS 并打包预览版
+        env:
+          PRESET_SERVER: ${{ inputs.server }}
+          BRAND_ICON: ${{ inputs.icon }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          BRAND_NAME: ${{ inputs.name }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Join-Path $env:RUNNER_TEMP 'nsis.zip'
+          $hash = 'ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8'
+          $verified = $false
+          foreach ($mirror in 'downloads','netix.dl','pilotfiber.dl') {
+            try {
+              Invoke-WebRequest "https://$mirror.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13.zip" -OutFile $zip -TimeoutSec 60
+              if ((Get-FileHash $zip).Hash -eq $hash) { $verified = $true; break }
+            } catch { Write-Warning '镜像不可用，继续尝试。' }
+          }
+          if (!$verified) { throw '未取得校验通过的 NSIS 3.13。' }
+          Expand-Archive $zip -DestinationPath $env:RUNNER_TEMP
+          $nsis = Join-Path $env:RUNNER_TEMP 'nsis-3.13/Bin/makensis.exe'
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Lumora Actions Preview' -CertStoreLocation Cert:\CurrentUser\My -KeyLength 3072 -HashAlgorithm SHA256
+          ./package.ps1 -MakeNSIS $nsis -Thumbprint $cert.Thumbprint -Server $env:PRESET_SERVER -AppName $env:BRAND_NAME -Icon $env:BRAND_ICON -Version $env:RELEASE_VERSION
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumora-Windows-x64
+          path: output/packages/*
+          if-no-files-found: error
+          compression-level: 0
